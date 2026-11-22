@@ -61,10 +61,10 @@ usage, couleur, pellicule, Tome V) sans recontacter le RSR.
 
 * Sorties
 
-- ~data/panneaux.json~ — catalogue
-- ~data/scrape-report.json~ — métriques / erreurs
-- ~data/images/{cid}.png~ — images locales (gitignorées)
-- ~scraper/.cache/html/~ — HTML brut pour debug
+- ~data/panneaux.json~ : catalogue
+- ~data/scrape-report.json~ : métriques / erreurs
+- ~data/images/{cid}.png~ : images locales (gitignorées)
+- ~scraper/.cache/html/~ : HTML brut pour debug
 
 * Éthique
 

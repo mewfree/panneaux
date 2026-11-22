@@ -9,7 +9,7 @@ export const DEFAULT_DESCRIPTION =
   "Consultez et recherchez les panneaux de signalisation routière du Québec : danger, prescription, travaux, indication et panonceaux. Répertoire visuel non officiel basé sur le RSR (MTMD).";
 
 export const DEFAULT_TITLE =
-  "Panneaux QC — Signalisation routière du Québec";
+  "Panneaux QC · Signalisation routière du Québec";
 
 export type SeoInput = {
   title?: string;
@@ -141,7 +141,7 @@ export function panneauJsonLd(p: {
   return {
     "@context": "https://schema.org",
     "@type": "ImageObject",
-    name: `${p.code} — ${p.nameFr}`,
+    name: `${p.code} : ${p.nameFr}`,
     description:
       p.descriptionFr ||
       `Panneau de signalisation routière ${p.code} (${p.nameFr}) au Québec.`,

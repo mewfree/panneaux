@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { Seo } from "./components/Seo";
 import { CategoriesPage } from "./pages/CategoriesPage";
@@ -11,7 +11,6 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        {/* Ancienne URL de recherche → accueil avec query */}
         <Route path="recherche" element={<RechercheRedirect />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="categorie/:slug" element={<CategoryPage />} />
@@ -30,13 +29,19 @@ function RechercheRedirect() {
 
 function NotFound() {
   return (
-    <div className="space-y-2 py-16 text-center">
+    <div className="space-y-3 py-16 text-center">
       <Seo title="Page introuvable" path="/404" noindex />
-      <h1 className="text-2xl font-bold">Page introuvable</h1>
-      <p className="text-slate-600">Cette adresse ne correspond à aucune page.</p>
-      <a href="/" className="text-sm font-medium text-brand-600 hover:underline">
+      <p className="font-mono text-xs font-semibold tracking-widest text-mtq-red uppercase">
+        Erreur 404
+      </p>
+      <h1 className="font-display text-3xl font-bold uppercase">Page introuvable</h1>
+      <p className="text-muted">Cette adresse ne correspond à aucune page.</p>
+      <Link
+        to="/"
+        className="inline-block font-mono text-sm font-semibold text-mtq-blue underline decoration-mtq-blue/40 underline-offset-2 hover:decoration-mtq-blue"
+      >
         ← Retour à l’exploration
-      </a>
+      </Link>
     </div>
   );
 }

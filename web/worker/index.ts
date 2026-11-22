@@ -12,12 +12,12 @@ export interface Env {
 const IMAGE_PREFIX = "/img/";
 const OG_PREFIX = "/og/";
 const SITE_NAME = "Panneaux QC";
-const DEFAULT_TITLE = "Panneaux QC — Signalisation routière du Québec";
+const DEFAULT_TITLE = "Panneaux QC · Signalisation routière du Québec";
 const DEFAULT_DESCRIPTION =
   "Consultez et recherchez les panneaux de signalisation routière du Québec : danger, prescription, travaux, indication et panonceaux. Répertoire visuel non officiel basé sur le RSR (MTMD).";
 const CATEGORIES_TITLE = "Catégories de panneaux de signalisation du Québec";
 const CATEGORIES_DESCRIPTION =
-  "Parcourez les catégories de signalisation routière du Québec : danger, prescription, travaux, indication, panonceaux — hiérarchie du répertoire RSR.";
+  "Parcourez les catégories de signalisation routière du Québec : danger, prescription, travaux, indication et panonceaux selon la hiérarchie du répertoire RSR.";
 const PANNEAU_LINK_CAP = 500;
 
 /** Crawlers that need static og: meta (don't run our React SEO). */
@@ -169,7 +169,7 @@ function panneauJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "ImageObject",
-    name: `${p.code} — ${p.nameFr}`,
+    name: `${p.code} : ${p.nameFr}`,
     description:
       p.descriptionFr ||
       `Panneau de signalisation routière ${p.code} (${p.nameFr}) au Québec.`,
@@ -293,7 +293,7 @@ export default {
     const { pathname } = url;
     const ua = request.headers.get("user-agent") || "";
 
-    // --- Raw panneau images from R2 ---
+    // Raw panneau images from R2
     if (pathname.startsWith(IMAGE_PREFIX) && env.IMAGES) {
       const key = safeDecode(pathname.slice(IMAGE_PREFIX.length));
       if (!key || key.includes("..")) return notFound();
@@ -301,11 +301,10 @@ export default {
       return res ?? notFound("Image not found");
     }
 
-    // --- Open Graph branded cards: /og/{cid}.png or /og/{cid} ---
+    // Open Graph cards: /og/{cid}.png or /og/{cid}
     if (pathname.startsWith(OG_PREFIX) && env.IMAGES) {
       const cid = pathname.slice(OG_PREFIX.length).replace(/\.png$/i, "");
       if (!/^\d+$/.test(cid)) return notFound();
-      // Prefer pre-generated branded card; fall back to raw sign image
       const res = await serveR2Image(
         env,
         [`og/${cid}`, cid, `${cid}.png`],
@@ -314,7 +313,7 @@ export default {
       return res ?? notFound("OG image not found");
     }
 
-    // --- Search / social crawlers: crawlable HTML + OG tags ---
+    // Search and social crawlers: static HTML and OG tags
     if (BOT_UA.test(ua)) {
       const catalog = await loadCatalog(env, url.origin);
       const og = `${url.origin}/og.png`;
@@ -365,7 +364,7 @@ export default {
             .map((p) =>
               listItemLink(
                 `${url.origin}/panneau/${codeToSlug(p.code)}`,
-                `${p.code} — ${p.nameFr}`,
+                `${p.code} : ${p.nameFr}`,
               ),
             )
             .join("");
@@ -384,7 +383,7 @@ export default {
             `Panneaux de signalisation « ${node.nameFr} » au Québec (${items.length} dispositifs).`
           ).slice(0, 300);
           return botHtml({
-            title: `${node.nameFr} — panneaux de signalisation Québec`,
+            title: `${node.nameFr} · Panneaux de signalisation Québec`,
             description,
             url: `${url.origin}/categorie/${node.slug}`,
             image: og,
@@ -399,10 +398,10 @@ export default {
         const slug = safeDecode(panneauMatch[1]!)?.toLowerCase();
         const p = slug ? catalog.bySlug.get(slug) : undefined;
         if (p) {
-          const title = `${p.code} — ${p.nameFr} · Panneaux QC`;
+          const title = `${p.code} : ${p.nameFr} · Panneaux QC`;
           const description = (
             p.descriptionFr ||
-            `Panneau de signalisation ${p.code} — ${p.nameFr}. Signalisation routière du Québec.`
+            `Panneau de signalisation ${p.code} (${p.nameFr}). Signalisation routière du Québec.`
           ).slice(0, 300);
           const pageUrl = `${url.origin}/panneau/${codeToSlug(p.code)}`;
           const image = `${url.origin}/og/${p.cid}.png`;
@@ -429,7 +428,7 @@ export default {
       }
     }
 
-    // --- Static SEO assets with explicit content-type + cache ---
+    // Static SEO assets with explicit content-type and cache
     if (pathname === "/sitemap.xml" || pathname === "/robots.txt") {
       const res = await env.ASSETS.fetch(request);
       if (res.ok) {

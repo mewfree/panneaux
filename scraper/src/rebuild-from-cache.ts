@@ -107,7 +107,7 @@ async function main() {
   console.log(`  detail parse code+name: ${parseOk}, incomplete: ${missingMeta}`);
   console.log(`  list index size: ${fromList.size}`);
   console.log(`  by top category:`, byTop);
-  console.log(`  sample:`, panneaux.slice(0, 3).map((p) => `${p.code} — ${p.nameFr}`));
+  console.log(`  sample:`, panneaux.slice(0, 3).map((p) => `${p.code} : ${p.nameFr}`));
 }
 
 main().catch((err) => {

@@ -22,7 +22,7 @@ async function main() {
   const imagesOnly = hasFlag("--images-only");
   const delayMs = Number(getArg("--delay") ?? "750");
 
-  console.log("Panneaux QC — scrape RSR");
+  console.log("Panneaux QC : scrape RSR");
   console.log(
     JSON.stringify(
       { sample, headless, skipDetails, skipImages, imagesOnly, delayMs },

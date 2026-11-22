@@ -2,11 +2,13 @@ import { Link, useParams } from "react-router-dom";
 import { PanneauGrid } from "../components/PanneauGrid";
 import { Seo } from "../components/Seo";
 import {
+  countForCategory,
   findCategoryBySlug,
   findParentCategory,
   panneauxInCategory,
 } from "../lib/catalog";
 import { panneauxCount } from "../lib/format";
+import { signFamilyStyle } from "../lib/signColors";
 
 export function CategoryPage() {
   const { slug = "" } = useParams();
@@ -14,10 +16,15 @@ export function CategoryPage() {
 
   if (!node) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 py-8">
         <Seo title="Catégorie introuvable" path={`/categorie/${slug}`} noindex />
-        <h1 className="text-2xl font-bold">Catégorie introuvable</h1>
-        <Link to="/categories" className="text-brand-600 hover:underline">
+        <h1 className="font-display text-3xl font-bold uppercase">
+          Catégorie introuvable
+        </h1>
+        <Link
+          to="/categories"
+          className="inline-block font-mono text-sm font-semibold text-mtq-blue underline decoration-mtq-blue/40 underline-offset-2 hover:decoration-mtq-blue"
+        >
           ← Retour aux catégories
         </Link>
       </div>
@@ -26,6 +33,7 @@ export function CategoryPage() {
 
   const items = panneauxInCategory(node);
   const parent = findParentCategory(node);
+  const family = signFamilyStyle(node.che);
   const desc =
     node.descriptionFr ||
     `Panneaux de signalisation « ${node.nameFr} » au Québec (${items.length} dispositifs).`;
@@ -33,31 +41,47 @@ export function CategoryPage() {
   return (
     <div className="space-y-6">
       <Seo
-        title={`${node.nameFr} — panneaux de signalisation Québec`}
+        title={`${node.nameFr} · Panneaux de signalisation Québec`}
         description={desc}
         path={`/categorie/${node.slug}`}
       />
-      <nav className="text-sm text-slate-500" aria-label="Fil d'Ariane">
-        <Link to="/categories" className="hover:text-slate-800">
+
+      <nav
+        className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted"
+        aria-label="Fil d'Ariane"
+      >
+        <Link to="/categories" className="hover:text-ink hover:underline">
           Catégories
         </Link>
         {parent && (
           <>
-            <span className="mx-1.5">/</span>
-            <Link to={`/categorie/${parent.slug}`} className="hover:text-slate-800">
+            <span>/</span>
+            <Link to={`/categorie/${parent.slug}`} className="hover:text-ink hover:underline">
               {parent.nameFr}
             </Link>
           </>
         )}
-        <span className="mx-1.5">/</span>
-        <span className="text-slate-800">{node.nameFr}</span>
+        <span>/</span>
+        <span className="font-semibold text-ink">{node.nameFr}</span>
       </nav>
 
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">{node.nameFr}</h1>
-        {node.descriptionFr && <p className="text-slate-600">{node.descriptionFr}</p>}
-        <p className="text-sm text-slate-500">{panneauxCount(items.length)}</p>
-      </div>
+      <header
+        className="space-y-2 rounded-[4px] border border-rule border-l-4 bg-white p-5"
+        style={{ borderLeftColor: family.bg }}
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink uppercase">
+            {node.nameFr}
+          </h1>
+          <span className="rounded-[2px] border border-rule bg-paper px-2 py-0.5 font-mono text-[11px] font-semibold text-muted">
+            {node.cat}
+          </span>
+        </div>
+        {node.descriptionFr && <p className="text-muted">{node.descriptionFr}</p>}
+        <p className="font-mono text-xs font-semibold tabular-nums text-mtq-blue">
+          {panneauxCount(items.length)}
+        </p>
+      </header>
 
       {node.children.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -65,9 +89,12 @@ export function CategoryPage() {
             <Link
               key={child.cat}
               to={`/categorie/${child.slug}`}
-              className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:border-slate-300"
+              className="inline-flex items-center gap-2 rounded-[3px] border border-rule bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink"
             >
-              {child.nameFr}
+              <span>{child.nameFr}</span>
+              <span className="font-mono text-[11px] tabular-nums text-muted">
+                {countForCategory(child).toLocaleString("fr-CA")}
+              </span>
             </Link>
           ))}
         </div>
@@ -75,7 +102,7 @@ export function CategoryPage() {
 
       <PanneauGrid
         items={items}
-        emptyMessage="Aucun panneau dans cette catégorie pour l’échantillon actuel. Lancez un scrape complet."
+        emptyMessage="Aucun panneau dans cette catégorie."
       />
     </div>
   );

@@ -1,5 +1,8 @@
-/** Marque : panneau d’indication sur poteau (bleu MTQ-ish, sobre). */
+import { useId } from "react";
+
+/** Écusson inspiré des panneaux d'autoroute du Québec. */
 export function Logo({ className = "h-8 w-8" }: { className?: string }) {
+  const clipId = useId();
   return (
     <svg
       className={className}
@@ -8,25 +11,26 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <rect width="32" height="32" rx="8" className="fill-slate-900" />
-      <rect x="14.5" y="22" width="3" height="5" rx="0.5" className="fill-slate-400" />
-      <rect x="7" y="6" width="18" height="16" rx="3" className="fill-blue-700" />
-      <rect
-        x="8.5"
-        y="7.5"
-        width="15"
-        height="13"
-        rx="2"
-        className="stroke-blue-300/50"
-        strokeWidth="1"
-        fill="none"
-      />
+      <defs>
+        <clipPath id={clipId}>
+          <path d="M5.5 4.5h21a1 1 0 0 1 1 1v10.8c0 6.2-4.6 10.6-11.5 12.7C9.1 26.9 4.5 22.5 4.5 16.3V5.5a1 1 0 0 1 1-1Z" />
+        </clipPath>
+      </defs>
       <path
-        d="M16 10v8M16 10l-3.5 3.5M16 10l3.5 3.5"
-        className="stroke-white"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M5.5 3h21A2.5 2.5 0 0 1 29 5.5v10.8c0 7-5.2 12-13 14.3-7.8-2.3-13-7.3-13-14.3V5.5A2.5 2.5 0 0 1 5.5 3Z"
+        fill="#ffffff"
+      />
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="4" y="4" width="24" height="7" fill="#c8102e" />
+        <rect x="4" y="11" width="24" height="1.5" fill="#ffffff" />
+        <rect x="4" y="12.5" width="24" height="17" fill="#004b8d" />
+      </g>
+      <path
+        d="M16 15.2v9.2M11.8 19.2 16 15l4.2 4.2"
+        stroke="#ffffff"
+        strokeWidth="2.2"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
       />
     </svg>
   );

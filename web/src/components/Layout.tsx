@@ -4,31 +4,42 @@ import { Logo } from "./Logo";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   [
-    "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+    "rounded-[3px] px-3.5 py-1.5 text-sm font-semibold tracking-wide transition-colors",
     isActive
-      ? "bg-slate-900 text-white"
-      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+      ? "bg-white text-mtq-blue"
+      : "text-white/90 hover:bg-mtq-blue-dark hover:text-white",
   ].join(" ");
 
 export function Layout() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-paper text-ink">
+      <header className="sticky top-0 z-40 border-b-2 border-mtq-blue-dark bg-mtq-blue text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <Logo className="h-8 w-8 shrink-0" />
-            <span>
-              Panneaux <span className="text-slate-500">QC</span>
-            </span>
+          <Link to="/" className="group flex items-center gap-3">
+            <Logo className="h-9 w-9 shrink-0 transition-transform group-hover:scale-[1.03]" />
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-2xl font-bold tracking-wide uppercase">
+                Panneaux <span className="text-sky-200">QC</span>
+              </span>
+              <span className="hidden font-mono text-[10px] tracking-[0.14em] text-sky-100/85 uppercase sm:block">
+                Signalisation du Québec
+              </span>
+            </div>
           </Link>
-          <nav className="flex items-center gap-1" aria-label="Navigation principale">
-            <NavLink to="/" end className={navClass}>
-              Explorer
-            </NavLink>
-            <NavLink to="/categories" className={navClass}>
-              Catégories
-            </NavLink>
-          </nav>
+
+          <div className="flex items-center gap-4">
+            <nav className="flex items-center gap-1.5" aria-label="Navigation principale">
+              <NavLink to="/" end className={navClass}>
+                Explorer
+              </NavLink>
+              <NavLink to="/categories" className={navClass}>
+                Catégories
+              </NavLink>
+            </nav>
+            <span className="hidden border-l border-white/25 pl-4 font-mono text-xs tabular-nums text-sky-100 md:inline">
+              {catalog.count.toLocaleString("fr-CA")} dispositifs
+            </span>
+          </div>
         </div>
       </header>
 
@@ -36,13 +47,13 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm text-slate-500 sm:px-6">
-          <p>
-            <strong className="font-medium text-slate-700">Non officiel.</strong> Données
-            issues du{" "}
+      <footer className="mt-8 border-t-2 border-ink bg-specimen">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 text-sm text-muted sm:flex-row sm:items-end sm:justify-between sm:px-6">
+          <p className="max-w-2xl leading-relaxed">
+            <strong className="font-semibold text-ink">Répertoire non officiel.</strong>{" "}
+            Données issues du{" "}
             <a
-              className="text-brand-600 underline-offset-2 hover:underline"
+              className="font-medium text-mtq-blue underline decoration-mtq-blue/40 underline-offset-2 hover:decoration-mtq-blue"
               href="https://www.rsr.transports.gouv.qc.ca/"
               rel="noopener noreferrer"
               target="_blank"
@@ -52,8 +63,8 @@ export function Layout() {
             (MTMD). Pour toute référence réglementaire, consultez le site officiel et le
             Tome V.
           </p>
-          <p className="text-xs">
-            Catalogue : {catalog.count.toLocaleString("fr-CA")} panneaux · mis à jour{" "}
+          <p className="shrink-0 font-mono text-xs tabular-nums text-muted">
+            {catalog.count.toLocaleString("fr-CA")} panneaux · MAJ{" "}
             {new Date(catalog.scrapedAt).toLocaleDateString("fr-CA")}
           </p>
         </div>

@@ -1,15 +1,15 @@
 /**
- * Génère des images Open Graph 1200×630 brandées avec le panneau.
+ * Génère des images Open Graph 1200×630 pour chaque panneau du catalogue.
  *
  * Prérequis : ImageMagick (`magick`), images dans data/images/{cid}.png
  *
- * Usage (racine monorepo) :
+ * Usage (depuis la racine du monorepo) :
  *   node web/scripts/generate-og-images.mjs
  *   node web/scripts/generate-og-images.mjs --concurrency 4
  *   node web/scripts/generate-og-images.mjs --limit 20
  *   node web/scripts/generate-og-images.mjs --cid 12451
  *
- * Sortie : data/og/{cid}.png  →  uploader vers R2 sous la clé « og/{cid} »
+ * Sortie : data/og/{cid}.png (à téléverser vers R2 sous la clé og/{cid})
  */
 import { execFile } from "node:child_process";
 import fs from "node:fs";
@@ -51,9 +51,29 @@ const FONT_REG = [
   "/usr/share/fonts/TTF/DejaVuSans.ttf",
 ].find((f) => fs.existsSync(f));
 
+const FONT_MONO = [
+  "/System/Library/Fonts/Menlo.ttc",
+  "/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
+  "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+  FONT_BOLD,
+].find((f) => f && fs.existsSync(f));
+
 if (!FONT_BOLD || !FONT_REG) {
   console.error("Polices Arial/DejaVu introuvables. Installez des polices TTF.");
   process.exit(1);
+}
+
+const FAMILY_ACCENT = {
+  DANGR: "#f2c100",
+  INDCT: "#006847",
+  PANCX: "#004b8d",
+  PRESC: "#c8102e",
+  TRAVX: "#e85d04",
+};
+
+function accentFor(panneau) {
+  const top = panneau.category?.che?.split("-")[0];
+  return FAMILY_ACCENT[top] ?? "#004b8d";
 }
 
 function findSourceImage(cid) {
@@ -64,14 +84,12 @@ function findSourceImage(cid) {
   return null;
 }
 
-/** Escape special chars for ImageMagick -annotate (no length truncate). */
 function escapeAnnotate(text) {
   return String(text || "")
     .replace(/\\/g, "\\\\")
     .replace(/%/g, "%%");
 }
 
-/** Collapse whitespace, truncate with an ellipsis, then escape for annotate. */
 function safeAnnotate(text, max = 42) {
   let t = String(text || "").replace(/\s+/g, " ").trim();
   if (t.length > max) t = t.slice(0, max - 1) + "…";
@@ -92,7 +110,6 @@ function wrapLines(text, maxLen = 36, maxLines = 3) {
       lines.push(cur);
       cur = w;
       if (lines.length >= maxLines) {
-        // Remaining words (including w) do not fit — ellipsis on last line
         const last = lines.length - 1;
         let t = lines[last].trimEnd();
         if (t.length > maxLen - 1) t = t.slice(0, maxLen - 1).trimEnd();
@@ -105,70 +122,98 @@ function wrapLines(text, maxLen = 36, maxLines = 3) {
     }
   }
   if (cur && lines.length < maxLines) lines.push(cur);
-  // Single overlong word
   if (lines.length === 0 && full) {
     lines.push(full.length > maxLen ? `${full.slice(0, maxLen - 1)}…` : full);
   }
   return lines.map((l) => escapeAnnotate(l));
 }
 
-async function generateOne(cid, code, nameFr) {
-  const src = findSourceImage(cid);
+async function generateOne(p) {
+  const src = findSourceImage(p.cid);
   if (!src) return { ok: false, reason: "no source image" };
 
-  const dest = path.join(OUT_DIR, `${cid}.png`);
+  const dest = path.join(OUT_DIR, `${p.cid}.png`);
   if (!force && fs.existsSync(dest)) {
     return { ok: true, skipped: true };
   }
 
-  // Layout: brand → title (name) large → code (id) below → footer
-  // Text column ~x=620; ~520px wide — wrap tightly for large type.
-  const titleLines = wrapLines(nameFr, 22, 4);
-  const codeText = safeAnnotate(code, 32);
+  const accent = accentFor(p);
+  const titleLines = wrapLines(p.nameFr, 22, 4);
+  const codeText = safeAnnotate(p.code, 32);
+  const catText = safeAnnotate((p.category?.pathFr ?? []).join(" / "), 44);
   const textX = 620;
 
-  // Build magick args: background + panneau + texts
   const magickArgs = [
     "-size",
     "1200x630",
-    `xc:#0f172a`,
+    "xc:#f4f2ec",
+    // Bandeau supérieur bleu Québec + filet de famille à gauche
+    "-fill",
+    "#004b8d",
+    "-draw",
+    "rectangle 0,0 1200,14",
+    "-fill",
+    accent,
+    "-draw",
+    "rectangle 0,14 16,630",
+    // Cadre de présentation du panneau à gauche
+    "-fill",
+    "#eae6dc",
+    "-stroke",
+    "#d5cfc2",
+    "-strokewidth",
+    "2",
+    "-draw",
+    "rectangle 56,56 576,576",
+    "-stroke",
+    "none",
     "(",
     src,
     "-resize",
-    "500x500>",
+    "340x340",
     "-background",
     "none",
     "-gravity",
     "center",
     "-extent",
-    "560x560",
+    "520x520",
     ")",
     "-gravity",
-    "west",
+    "northwest",
     "-geometry",
-    "+32+0",
+    "+56+56",
     "-composite",
-    // Brand
+    // Surtitre
     "-fill",
-    "#64748b",
+    "#004b8d",
     "-font",
-    FONT_REG,
+    FONT_MONO,
     "-pointsize",
-    "26",
+    "22",
     "-gravity",
     "northwest",
     "-annotate",
-    `+${textX}+100`,
-    "Panneaux QC",
+    `+${textX}+78`,
+    "PANNEAUX QC",
+    // Code du panneau
+    "-fill",
+    "#004b8d",
+    "-font",
+    FONT_MONO,
+    "-pointsize",
+    "34",
+    "-annotate",
+    `+${textX}+124`,
+    codeText,
   ];
 
-  // Title (name) — primary, large bold
-  let y = 155;
-  const titleLineH = 50;
+  // Nom du panneau
+  let y = 186;
+  const titleLineH = 52;
   for (const line of titleLines) {
     magickArgs.push(
       "-fill",
-      "#f8fafc",
+      "#14171a",
       "-font",
       FONT_BOLD,
       "-pointsize",
@@ -180,30 +225,35 @@ async function generateOne(cid, code, nameFr) {
     y += titleLineH;
   }
 
-  // Code / id — secondary, under title
-  y += 10;
-  magickArgs.push(
-    "-fill",
-    "#94a3b8",
-    "-font",
-    FONT_REG,
-    "-pointsize",
-    "30",
-    "-annotate",
-    `+${textX}+${y}`,
-    codeText,
-  );
+  if (catText) {
+    magickArgs.push(
+      "-fill",
+      "#545b63",
+      "-font",
+      FONT_REG,
+      "-pointsize",
+      "24",
+      "-annotate",
+      `+${textX}+${Math.min(y + 16, 480)}`,
+      catText,
+    );
+  }
 
+  // Pied de carte
   magickArgs.push(
     "-fill",
-    "#475569",
+    "#d5cfc2",
+    "-draw",
+    `rectangle ${textX},528 1144,530`,
+    "-fill",
+    "#545b63",
     "-font",
     FONT_REG,
     "-pointsize",
-    "22",
+    "20",
     "-annotate",
-    `+${textX}+540`,
-    "Signalisation routiere du Quebec",
+    `+${textX}+548`,
+    "Signalisation routière du Québec · panneaux.quebec",
     dest,
   );
 
@@ -228,12 +278,12 @@ let fail = 0;
 let done = 0;
 let next = 0;
 
-console.log(`OG: ${list.length} panneaux → ${OUT_DIR} (concurrency ${concurrency})`);
+console.log(`OG : ${list.length} panneaux -> ${OUT_DIR} (concurrency ${concurrency})`);
 
 async function worker() {
   while (next < list.length) {
     const p = list[next++];
-    const r = await generateOne(p.cid, p.code, p.nameFr);
+    const r = await generateOne(p);
     if (r.ok && r.skipped) skip++;
     else if (r.ok) ok++;
     else {
@@ -251,8 +301,6 @@ await Promise.all(
   Array.from({ length: Math.min(concurrency, list.length) }, () => worker()),
 );
 
-console.log(`Terminé: générés ${ok}, déjà présents ${skip}, échecs ${fail}`);
-console.log(`Upload R2 exemple:`);
-console.log(
-  `  for f in data/og/*; do key="og/$(basename "\${f%.*}")"; npx wrangler r2 object put "panneaux-images/\${key}" --file="\$f" --remote; done`,
-);
+console.log(`Terminé : générés ${ok}, déjà présents ${skip}, échecs ${fail}`);
+console.log("Upload R2 :");
+console.log("  node web/scripts/upload-og-r2.mjs");

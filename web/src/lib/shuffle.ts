@@ -1,4 +1,4 @@
-/** Mulberry32 seeded PRNG — deterministic shuffle for a given seed. */
+/** Mulberry32 seeded PRNG for deterministic shuffles. */
 function mulberry32(seed: number) {
   let t = seed >>> 0;
   return () => {

@@ -20,7 +20,7 @@ export function getBySlug(slug: string): Panneau | undefined {
   return bySlug.get(key) ?? byCode.get(key);
 }
 
-// --- Category index (built once; every lookup below is O(1)) ---
+// Category index built once at module load.
 
 const nodeBySlug = new Map<string, CategoryNode>();
 const parentBySlug = new Map<string, CategoryNode>();

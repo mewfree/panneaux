@@ -78,7 +78,7 @@ export async function saveFromResponse(
  * 2) in-page fetch (real browser TLS + cookies)
  * 3) canvas export from loaded <img>
  * 4) element screenshot
- * 5) bare page.request (usually 403 — last resort)
+ * 5) bare page.request (usually 403, last resort)
  */
 export async function downloadImage(
   page: Page,
